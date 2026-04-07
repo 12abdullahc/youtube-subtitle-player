@@ -852,6 +852,7 @@
         let secondarySrtContent = "";
         let currentVideoId = "";
         let autoScrollEnabled = true;
+        let isYTReady = false;
 
         function openInfoModal() {
             const modal = document.getElementById("infoModal");
@@ -883,11 +884,15 @@
             if (videoId && videoId !== currentVideoId) {
                 currentVideoId = videoId;
                 document.getElementById("placeholder").style.display = "none";
-                if (player) {
-                    player.loadVideoById(videoId);
-                    player.pauseVideo();
-                } else {
-                    onYouTubeIframeAPIReady(videoId);
+                if (player && typeof player.loadVideoById === "function") {
+                    try {
+                        player.loadVideoById(videoId);
+                        player.pauseVideo();
+                    } catch (e) {
+                        console.error("Player not fully ready yet.", e);
+                    }
+                } else if (isYTReady) {
+                    createPlayer();
                 }
             }
         }
@@ -1066,10 +1071,17 @@
             }
         }
 
-        function onYouTubeIframeAPIReady(videoId) {
+        function onYouTubeIframeAPIReady() {
+            isYTReady = true;
+            if (currentVideoId && !player) {
+                createPlayer();
+            }
+        }
+
+        function createPlayer() {
             player = new YT.Player("player", {
-                height: "100%", width: "100%", videoId: videoId || "",
-                playerVars: { playsinline: 1, controls: 1, rel: 0 },
+                height: "100%", width: "100%", videoId: currentVideoId,
+                playerVars: { playsinline: 1, controls: 1, rel: 0, origin: window.location.origin },
                 events: { onReady: onPlayerReady, onStateChange: onPlayerStateChange },
             });
         }
