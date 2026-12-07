@@ -6,238 +6,364 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>YouTube Subtitle Player</title>
     <link rel="icon" type="image/svg+xml"
-        href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236b4cff%22%3E%3Cpath%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22M14.752%2011.168l-3.197-2.132A1%201%200%200010%209.87v4.263a1%201%200%20001.555.832l3.197-2.132a1%201%200%20000-1.664z%22%3E%3C%2Fpath%3E%3Cpath%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22M21%2012a9%209%200%2011-18%200%209%209%200%200118%200z%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e7e9ea'%3E%3Crect width='24' height='24' rx='6' fill='%23000' stroke='none'/%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z'/%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M21 12a9 9 0 11-18 0 9 9 0 0118 0z'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
     <style>
+        /* ── Design tokens: monochrome, in the spirit of x.com's dark theme ── */
         :root {
-            --primary-bg: #090a0f;
-            --secondary-bg: rgba(26, 28, 41, 0.6);
-            --panel-bg: rgba(30, 33, 50, 0.4);
-            --accent: #6b4cff;
-            --accent-hover: #8e78ff;
-            --success: #00e676;
-            --danger: #ff4757;
-            --text-primary: #f0f0f5;
-            --text-secondary: #a0a5b8;
-            --border-color: rgba(255, 255, 255, 0.08);
-            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            color-scheme: dark;
+            --bg-1: #000000;
+            --bg-2: #16181c;
+            --bg-input: #202327;
+            --bg-hover: rgba(231, 233, 234, 0.1);
+            --bg-hover-soft: rgba(231, 233, 234, 0.04);
+            --bg-active: rgba(231, 233, 234, 0.08);
+            --text-1: #e7e9ea;
+            --text-2: #a9adb1;
+            --text-3: #71767b;
+            --border-1: #2f3336;
+            --border-2: #536471;
+            --btn-bg: #eff3f4;
+            --btn-text: #0f1419;
+            --btn-hover: #d7dbdc;
+            --danger: #f4212e;
+            --danger-bg: rgba(244, 33, 46, 0.1);
+            --danger-border: rgba(244, 33, 46, 0.5);
+            --font: "Manrope", "Segoe UI", sans-serif;
+            --header-h: 60px;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
+        /* ── Reset & base ── */
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
-            font-family: 'Outfit', sans-serif;
+        }
+
+        [hidden] {
+            display: none !important;
         }
 
         body {
-            background: var(--primary-bg);
-            background-image:
-                radial-gradient(circle at 15% 50%, rgba(107, 76, 255, 0.15) 0%, transparent 50%),
-                radial-gradient(circle at 85% 30%, rgba(255, 71, 87, 0.1) 0%, transparent 50%);
-            color: var(--text-primary);
-            min-height: 100vh;
-            padding: 2vh 2vw;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1600px;
-            height: 96vh;
-            background: var(--secondary-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 24px;
-            border: 1px solid var(--border-color);
-            box-shadow: var(--glass-shadow);
+            margin: 0;
+            height: 100vh;
+            height: 100dvh;
+            padding-top: var(--header-h);
             overflow: hidden;
-            display: flex;
-            flex-direction: column;
+            background-color: var(--bg-1);
+            font-family: var(--font);
+            color: var(--text-1);
         }
 
-        .header {
-            background: rgba(107, 76, 255, 0.1);
-            border-bottom: 1px solid var(--border-color);
-            padding: 20px 30px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
+        button,
+        input {
+            font-family: inherit;
         }
 
-        .header h1 {
-            font-size: 24px;
-            font-weight: 600;
-            background: linear-gradient(135deg, #fff, #a0a5b8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: -0.5px;
+        /* No double-tap zoom on controls and lines */
+        button,
+        label,
+        .subtitle-box {
+            touch-action: manipulation;
         }
 
-        .header svg {
-            width: 28px;
-            height: 28px;
-            color: var(--accent);
+        ::selection {
+            background: rgba(231, 233, 234, 0.25);
         }
 
-        .main-content {
-            display: grid;
-            grid-template-columns: minmax(500px, 40%) 1fr;
-            flex: 1;
-            overflow: hidden;
+        :focus-visible {
+            outline: 2px solid var(--text-1);
+            outline-offset: 2px;
         }
 
-        .left-panel,
-        .right-panel {
-            padding: 12px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
+        /* Slim scrollbars for mouse/trackpad; touch screens keep their overlay scrollbars,
+           which take no space (so the pinned video stays edge to edge) */
+        @media (hover: hover) and (pointer: fine) {
+            ::-webkit-scrollbar {
+                width: 8px;
+                height: 8px;
+            }
+
+            ::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: var(--border-1);
+                border-radius: 4px;
+            }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--border-2);
+            }
         }
 
-        .left-panel {
-            border-right: 1px solid var(--border-color);
-            background: rgba(0, 0, 0, 0.1);
+        .section-label {
+            margin: 0;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-3);
         }
 
-        /* Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        .section {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
+        .card {
+            background: var(--bg-1);
+            border: 1px solid var(--border-1);
             border-radius: 16px;
-            padding: 24px;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
-        .section:hover {
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-        }
-
-        .section h3 {
-            color: var(--text-primary);
-            font-size: 16px;
-            font-weight: 500;
-            margin-bottom: 16px;
-            display: flex;
+        /* ── Pill buttons (outline style) ── */
+        .pill-btn {
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
-        }
-
-        .input-group label {
-            display: block;
+            justify-content: center;
+            gap: 7px;
+            height: 32px;
+            padding: 0 16px;
+            border: 1px solid var(--border-2);
+            border-radius: 9999px;
+            background: transparent;
+            color: var(--text-1);
             font-size: 13px;
-            color: var(--text-secondary);
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-
-        input[type="text"] {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 12px 16px;
-            border-radius: 12px;
-            font-size: 14px;
-            transition: all 0.3s ease;
-        }
-
-        input[type="text"]:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(107, 76, 255, 0.2);
-        }
-
-        .upload-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .file-upload-wrapper {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .file-upload-wrapper input[type="file"] {
-            position: absolute;
-            left: 0;
-            top: 0;
-            opacity: 0;
-            width: 100%;
-            height: 100%;
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
             cursor: pointer;
+            transition: all 0.2s ease;
         }
 
-        .file-upload-btn {
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px dashed var(--border-color);
-            border-radius: 12px;
-            padding: 16px;
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: 13px;
-            transition: all 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            pointer-events: none;
-        }
-
-        .file-upload-wrapper:hover .file-upload-btn {
-            border-color: var(--accent);
-            background: rgba(107, 76, 255, 0.05);
-            color: var(--text-primary);
-        }
-
-        .file-info {
+        .pill-btn i {
             font-size: 12px;
-            color: var(--success);
-            margin-top: 8px;
-            font-weight: 500;
-            text-align: center;
+        }
+
+        .pill-btn.sm {
+            height: 28px;
+            padding: 0 12px;
+            font-size: 12px;
+        }
+
+        @media (hover: hover) {
+            .pill-btn:hover {
+                background: var(--bg-hover);
+            }
+
+            .pill-btn.danger:hover {
+                background: var(--danger-bg);
+                border-color: var(--danger-border);
+                color: var(--danger);
+            }
+        }
+
+        /* ── Header ── */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: var(--header-h);
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            background-color: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .header-logo {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            color: var(--text-1);
+            font-size: 22px;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        .video-container {
-            position: relative;
-            padding-bottom: 56.25%;
-            height: 0;
-            border-radius: 12px;
-            overflow: hidden;
-            background: #000;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            margin: 10px 0;
+        .header-title span {
+            color: var(--text-3);
+            font-weight: 400;
         }
 
-        .video-container iframe {
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        /* Shows/hides the source link + captions; only needed in the portrait layout (see below) */
+        .setup-toggle {
+            display: none;
+        }
+
+        .setup-toggle .setup-chevron {
+            font-size: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .setup-toggle[aria-expanded="true"] {
+            background: var(--bg-hover);
+        }
+
+        .setup-toggle[aria-expanded="true"] .setup-chevron {
+            transform: rotate(180deg);
+        }
+
+        /* ── Layout: two panes that scroll on their own ── */
+        .app {
+            display: grid;
+            grid-template-columns: minmax(420px, 42%) 1fr;
+            grid-template-rows: minmax(0, 1fr);
+            height: 100%;
+        }
+
+        .pane {
+            min-width: 0;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .pane-left {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 24px 20px 32px;
+            border-right: 1px solid var(--border-1);
+        }
+
+        .pane-right {
+            display: flex;
+            flex-direction: column;
+            padding: 0 24px 40px;
+        }
+
+        /* ── Source video & captions (the "setup") ── */
+        /* Desktop: the wrapper adds no box, so the link sits above the video and the captions below it */
+        .setup {
+            display: contents;
+        }
+
+        .source-block {
+            order: -1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .url-field {
+            position: relative;
+        }
+
+        .url-field>i {
             position: absolute;
-            top: 0;
-            left: 0;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15px;
+            color: var(--text-3);
+            pointer-events: none;
+            transition: color 0.2s ease;
+        }
+
+        .url-field:focus-within>i {
+            color: var(--text-1);
+        }
+
+        .url-field input {
+            width: 100%;
+            height: 44px;
+            padding: 0 44px;
+            background: var(--bg-input);
+            border: 1px solid transparent;
+            border-radius: 9999px;
+            color: var(--text-1);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .url-field input::placeholder {
+            color: var(--text-3);
+        }
+
+        .url-field input:focus {
+            background: var(--bg-1);
+            border-color: var(--text-1);
+        }
+
+        .field-clear {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px;
+            height: 22px;
+            padding: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 50%;
+            background: var(--text-1);
+            color: var(--bg-1);
+            font-size: 10px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .field-clear.visible {
+            display: flex;
+        }
+
+        @media (hover: hover) {
+            .field-clear:hover {
+                background: var(--btn-hover);
+            }
+        }
+
+        /* ── Video ── */
+        .video-frame {
+            position: relative;
+            flex-shrink: 0;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--bg-1);
+            border: 1px solid var(--border-1);
+        }
+
+        .video-frame iframe,
+        .video-frame #player {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
+            border: 0;
         }
 
         .video-placeholder {
@@ -247,595 +373,1442 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            color: var(--text-secondary);
-            background: rgba(0, 0, 0, 0.5);
+            gap: 12px;
+            padding: 20px;
+            text-align: center;
+            color: var(--text-3);
+            background: var(--bg-2);
         }
 
-        button {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: inline-flex;
+        .video-placeholder i {
+            font-size: 44px;
+        }
+
+        .video-placeholder p {
+            margin: 0;
+            font-size: 13px;
+        }
+
+        /* ── Captions ── */
+        .captions-card {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card-head {
+            display: flex;
             align-items: center;
-            gap: 8px;
+            justify-content: space-between;
+            gap: 10px;
         }
 
-        button:hover {
-            background: var(--accent-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(107, 76, 255, 0.3);
+        .dropzones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
         }
 
-        button.danger {
-            background: rgba(255, 71, 87, 0.1);
+        .dropzone {
+            position: relative;
+            min-width: 0;
+            min-height: 112px;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            text-align: center;
+            border: 1px dashed var(--border-2);
+            border-radius: 12px;
+            background: transparent;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .dropzone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .dropzone input[type="file"]::file-selector-button {
+            cursor: pointer;
+        }
+
+        @media (hover: hover) {
+            .dropzone:hover {
+                border-color: var(--text-1);
+                background: var(--bg-hover-soft);
+            }
+        }
+
+        .dropzone:has(input:focus-visible) {
+            outline: 2px solid var(--text-1);
+            outline-offset: 2px;
+        }
+
+        .dropzone.loaded {
+            border-style: solid;
+            border-color: var(--border-2);
+            background: var(--bg-2);
+        }
+
+        .dropzone.dragover {
+            border-color: var(--text-1);
+            background: var(--bg-hover);
+        }
+
+        @media (hover: hover) {
+            .dropzone.loaded:hover {
+                border-color: var(--text-1);
+                background: var(--bg-hover);
+            }
+        }
+
+        .dropzone.error {
+            border-color: var(--danger-border);
+            background: var(--danger-bg);
+        }
+
+        .dz-icon {
+            margin-bottom: 4px;
+            font-size: 20px;
+            color: var(--text-3);
+            transition: color 0.2s ease;
+        }
+
+        .dropzone.dragover .dz-icon,
+        .dropzone.loaded .dz-icon {
+            color: var(--text-1);
+        }
+
+        @media (hover: hover) {
+            .dropzone:hover .dz-icon {
+                color: var(--text-1);
+            }
+        }
+
+        .dz-icon-loaded,
+        .dropzone.loaded .dz-icon-idle {
+            display: none;
+        }
+
+        .dropzone.loaded .dz-icon-loaded {
+            display: inline-block;
+        }
+
+        .dz-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-1);
+        }
+
+        .dz-hint {
+            font-size: 11px;
+            color: var(--text-3);
+        }
+
+        .dz-file {
+            display: none;
+            max-width: 100%;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-2);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dropzone.loaded .dz-hint {
+            display: none;
+        }
+
+        .dropzone.loaded .dz-file {
+            display: block;
+        }
+
+        .dropzone.error .dz-hint {
+            display: block;
             color: var(--danger);
-            border: 1px solid rgba(255, 71, 87, 0.3);
         }
 
-        button.danger:hover {
-            background: var(--danger);
-            color: white;
-            box-shadow: 0 4px 12px rgba(255, 71, 87, 0.3);
+        .dropzone.error .dz-file {
+            display: none;
         }
 
-        .controls-header {
+        .dz-remove {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 2;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-1);
+            border-radius: 50%;
+            background: var(--bg-1);
+            color: var(--text-1);
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .dropzone.loaded .dz-remove {
+            display: flex;
+        }
+
+        @media (hover: hover) {
+            .dz-remove:hover {
+                background: var(--danger-bg);
+                border-color: var(--danger-border);
+                color: var(--danger);
+            }
+        }
+
+        /* ── Toolbar (sticky above the transcript) ── */
+        .toolbar {
+            container: toolbar / inline-size;
             position: sticky;
             top: 0;
             z-index: 10;
+            margin: 0 -24px;
+            padding: 14px 24px;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
             flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 20px;
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            padding: 16px 24px;
-            border-radius: 16px;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-1);
         }
 
-        .controls-pill {
-            display: flex;
+        /* Only used when the toolbar is narrow (see the container query below) */
+        .ab-toggle,
+        .loop-short {
+            display: none;
+        }
+
+        .ab-toggle i {
+            font-size: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .toolbar.ab-open .ab-toggle {
+            background: var(--bg-hover);
+        }
+
+        .toolbar.ab-open .ab-toggle i {
+            transform: rotate(180deg);
+        }
+
+        .loop-group {
+            display: inline-flex;
             align-items: center;
-            gap: 12px;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 6px 16px;
-            border-radius: 20px;
-            border: 1px solid var(--border-color);
+            gap: 6px;
+            height: 36px;
+            padding: 0 5px 0 8px;
+            border: 1px solid var(--border-1);
+            border-radius: 9999px;
+            background: transparent;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .loop-group.invalid {
+            border-color: var(--danger-border);
+            background: var(--danger-bg);
+        }
+
+        .loop-group.shake {
+            animation: shake 0.35s ease;
+        }
+
+        .loop-point {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: text;
+        }
+
+        .loop-tag {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--border-1);
+            color: var(--text-1);
+            font-size: 10px;
+            font-weight: 700;
         }
 
         .time-input {
-            width: 65px;
+            width: 56px;
+            height: 26px;
+            padding: 0 4px;
+            border: 1px solid transparent;
+            border-radius: 8px;
             background: transparent;
-            border: none;
-            color: var(--text-primary);
-            font-size: 14px;
+            color: var(--text-1);
+            font-size: 13px;
             font-weight: 600;
+            font-variant-numeric: tabular-nums;
             text-align: center;
+            outline: none;
+            -moz-appearance: textfield;
+            appearance: textfield;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .time-input::-webkit-outer-spin-button,
+        .time-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        @media (hover: hover) {
+            .time-input:hover {
+                background: var(--bg-hover-soft);
+            }
         }
 
         .time-input:focus {
-            outline: none;
+            background: var(--bg-2);
+            border-color: var(--text-1);
         }
 
-        /* Toggle Switch */
-        .toggle-switch {
-            position: relative;
-            display: inline-block;
-            width: 48px;
-            height: 26px;
+        .loop-group.invalid .time-input {
+            color: var(--danger);
         }
 
-        .toggle-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .toggle-slider {
-            position: absolute;
+        .mini-btn {
+            height: 24px;
+            padding: 0 9px;
+            border: 1px solid var(--border-2);
+            border-radius: 9999px;
+            background: transparent;
+            color: var(--text-1);
+            font-size: 11px;
+            font-weight: 700;
             cursor: pointer;
-            inset: 0;
-            background-color: rgba(255, 255, 255, 0.1);
-            border-radius: 26px;
-            transition: .4s;
-            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
         }
 
-        .toggle-slider:before {
-            position: absolute;
-            content: "";
-            height: 18px;
-            width: 18px;
-            left: 3px;
-            bottom: 3px;
-            background-color: var(--text-secondary);
+        @media (hover: hover) {
+            .mini-btn:hover {
+                background: var(--bg-hover);
+            }
+        }
+
+        .loop-arrow {
+            margin: 0 2px;
+            font-size: 12px;
+            color: var(--text-3);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            flex-shrink: 0;
             border-radius: 50%;
-            transition: .4s;
+            background: var(--text-3);
+            transition: background 0.2s ease;
         }
 
-        input:checked+.toggle-slider {
-            background-color: var(--accent);
-            border-color: var(--accent);
+        .status-dot.active {
+            background: var(--btn-text);
+            animation: pulse 1.6s ease-in-out infinite;
         }
 
-        input:checked+.toggle-slider:before {
-            transform: translateX(22px);
-            background-color: white;
+        /* Loop on = solid white pill, like the primary button on x.com */
+        .loop-toggle.active {
+            background: var(--btn-bg);
+            border-color: var(--btn-bg);
+            color: var(--btn-text);
         }
 
-        /* Subtitles List */
+        @media (hover: hover) {
+            .loop-toggle.active:hover {
+                background: var(--btn-hover);
+                border-color: var(--btn-hover);
+                color: var(--btn-text);
+            }
+        }
+
+        .loop-toggle.active.suspended {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: var(--danger);
+        }
+
+        .loop-toggle.active.suspended .status-dot {
+            background: var(--danger);
+        }
+
+        .line-counter {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 32px;
+            padding: 0 12px;
+            border: 1px solid var(--border-1);
+            border-radius: 9999px;
+            background: transparent;
+            color: var(--text-3);
+            font-size: 12px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .line-counter i {
+            font-size: 11px;
+        }
+
+        .line-counter strong {
+            color: var(--text-1);
+            font-weight: 700;
+        }
+
+        @media (hover: hover) {
+            .line-counter:hover {
+                background: var(--bg-hover);
+                color: var(--text-1);
+            }
+        }
+
+        .switch {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            height: 32px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-2);
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.2s ease;
+        }
+
+        .line-counter[hidden]+.switch {
+            margin-left: auto;
+        }
+
+        @media (hover: hover) {
+            .switch:hover {
+                color: var(--text-1);
+            }
+        }
+
+        .switch input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .switch-track {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            flex-shrink: 0;
+            border-radius: 22px;
+            background: var(--border-1);
+            border: 1px solid var(--border-1);
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        .switch-track::before {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--text-1);
+            transition: transform 0.25s ease, background 0.25s ease;
+        }
+
+        .switch input:checked+.switch-track {
+            background: var(--btn-bg);
+            border-color: var(--btn-bg);
+        }
+
+        .switch input:checked+.switch-track::before {
+            transform: translateX(18px);
+            background: var(--bg-1);
+        }
+
+        .switch input:focus-visible+.switch-track {
+            outline: 2px solid var(--text-1);
+            outline-offset: 2px;
+        }
+
+        .label-short {
+            display: none;
+        }
+
+        .loop-hint {
+            flex-basis: 100%;
+            margin: 0;
+            display: none;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--danger);
+        }
+
+        .loop-hint.show {
+            display: flex;
+        }
+
+        /* Narrow toolbar (phones, landscape right pane, small windows): one row,
+           the A/B fields fold behind the A–B button */
+        @container toolbar (max-width: 680px) {
+            .ab-toggle {
+                display: inline-flex;
+            }
+
+            .ab-toggle,
+            .loop-toggle {
+                padding: 0 10px;
+            }
+
+            .loop-group {
+                display: none;
+                order: 10;
+                flex: 1 1 100%;
+                justify-content: space-between;
+            }
+
+            .toolbar.ab-open .loop-group {
+                display: flex;
+            }
+
+            /* width: 0 drops the input's built-in ~20-character width, so the row fits the screen */
+            .loop-point {
+                flex: 1 1 0;
+                min-width: 0;
+            }
+
+            .time-input {
+                flex: 1 1 0;
+                width: 0;
+                min-width: 0;
+            }
+
+            .loop-hint {
+                order: 11;
+            }
+
+            .line-counter {
+                padding: 0 10px;
+            }
+
+            .switch {
+                gap: 8px;
+            }
+
+            .line-counter i,
+            .counter-word,
+            .label-full,
+            #repeatBtnText {
+                display: none;
+            }
+
+            .loop-short,
+            .label-short {
+                display: inline;
+            }
+        }
+
+        /* ── Transcript ── */
         .subtitle-list {
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            padding-right: 8px;
-            scroll-behavior: smooth;
+            gap: 4px;
+            padding-top: 16px;
+        }
+
+        .subtitle-list:empty {
+            display: none;
         }
 
         .subtitle-box {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 16px 20px;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
-            overflow: hidden;
+            padding: 12px 16px 12px 18px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            scroll-margin-top: var(--toolbar-h, 64px);
+            transition: background 0.2s ease, border-color 0.2s ease;
         }
 
         .subtitle-box::before {
-            content: '';
+            content: "";
             position: absolute;
             left: 0;
-            top: 0;
-            bottom: 0;
-            width: 4px;
-            background: var(--accent);
-            transform: scaleY(0);
-            transition: transform 0.3s ease;
+            top: 12px;
+            bottom: 12px;
+            width: 3px;
+            border-radius: 3px;
+            background: var(--text-1);
+            opacity: 0;
+            transform: scaleY(0.4);
+            transition: opacity 0.2s ease, transform 0.25s ease;
         }
 
-        .subtitle-box:hover {
-            background: rgba(107, 76, 255, 0.05);
-            border-color: rgba(107, 76, 255, 0.3);
+        @media (hover: hover) {
+            .subtitle-box:hover {
+                background: var(--bg-hover-soft);
+                border-color: var(--border-1);
+            }
         }
 
         .subtitle-box.active {
-            background: rgba(107, 76, 255, 0.1);
-            border-color: var(--accent);
-            transform: scale(1.01) translateX(4px);
-            box-shadow: 0 4px 20px rgba(107, 76, 255, 0.15);
+            background: var(--bg-active);
+            border-color: var(--border-2);
         }
 
         .subtitle-box.active::before {
+            opacity: 1;
             transform: scaleY(1);
         }
 
         .subtitle-time {
-            font-family: 'Outfit', monospace;
-            font-size: 12px;
-            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 6px;
+            font-size: 11px;
             font-weight: 600;
-            margin-bottom: 8px;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.3px;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-3);
+            transition: color 0.2s ease;
+        }
+
+        .subtitle-time i {
+            font-size: 8px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .subtitle-box.active .subtitle-time i {
+            opacity: 1;
+        }
+
+        @media (hover: hover) {
+            .subtitle-box:hover .subtitle-time i {
+                opacity: 1;
+            }
+        }
+
+        .subtitle-box.active .subtitle-time {
+            color: var(--text-1);
         }
 
         .subtitle-primary {
-            font-size: 17px;
+            font-size: 15.5px;
             font-weight: 500;
-            color: var(--text-primary);
-            line-height: 1.5;
-            margin-bottom: 4px;
+            line-height: 1.55;
+            color: var(--text-1);
         }
 
         .subtitle-secondary {
-            font-size: 14px;
-            color: var(--text-secondary);
-            line-height: 1.4;
+            margin-top: 3px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: var(--text-2);
         }
 
-        .no-subtitles {
+        .empty-state {
+            margin-top: 16px;
+            padding: 64px 20px;
             text-align: center;
-            color: var(--text-secondary);
-            padding: 60px 20px;
-            background: var(--panel-bg);
+            color: var(--text-3);
+            border: 1px dashed var(--border-1);
             border-radius: 16px;
-            border: 1px dashed var(--border-color);
         }
 
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--text-secondary);
-            display: inline-block;
+        /* Only the big caption icon, not the icon inside the "Add video & captions" button */
+        .empty-state>i {
+            display: block;
+            margin-bottom: 14px;
+            font-size: 32px;
         }
 
-        .status-dot.active {
-            background: var(--success);
-            box-shadow: 0 0 10px var(--success);
+        .empty-state p {
+            margin: 0;
+            font-size: 13px;
         }
 
-        .remove-file-btn {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            background: rgba(255, 71, 87, 0.1);
-            color: var(--danger);
-            border: 1px solid rgba(255, 71, 87, 0.3);
-            border-radius: 50%;
-            width: 24px;
-            height: 24px;
+        .empty-state .empty-title {
+            margin-bottom: 6px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-1);
+        }
+
+        /* Portrait only, when the setup panel is hidden */
+        .empty-cta {
             display: none;
+            margin-top: 18px;
+        }
+
+        /* ── Guide modal ── */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            z-index: 5;
-            transition: all 0.2s;
-            font-size: 12px;
+            padding: 16px;
+            background: rgba(91, 112, 131, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 500px;
+            max-height: calc(100dvh - 32px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-1);
+            border-radius: 16px;
+            opacity: 0;
+            transform: translateY(16px) scale(0.97);
+            transition: transform 0.25s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.22s ease;
+        }
+
+        .modal-backdrop.open .modal {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 24px 24px 14px;
+        }
+
+        .modal-title {
+            margin: 6px 0 0;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
             padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--text-1);
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.15s ease;
         }
 
-        .remove-file-btn:hover {
-            background: var(--danger);
-            color: white;
+        @media (hover: hover) {
+            .modal-close:hover {
+                background: var(--bg-hover);
+            }
         }
 
-        /* Responsive */
-        @media (max-width: 1024px) {
-            body {
-                padding: 0;
+        .modal-body {
+            padding: 0 24px 24px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.65;
+            color: var(--text-2);
+        }
+
+        .modal-body p {
+            margin: 0 0 18px;
+        }
+
+        .modal-body a {
+            color: var(--text-1);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .modal-body strong,
+        .modal-body em {
+            color: var(--text-1);
+            font-style: normal;
+        }
+
+        .modal-body code {
+            padding: 1px 6px;
+            border-radius: 6px;
+            background: var(--bg-2);
+            color: var(--text-1);
+            font-size: 12.5px;
+        }
+
+        .steps {
+            margin: 0 0 22px;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .steps li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .step-num {
+            width: 26px;
+            height: 26px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--bg-2);
+            border: 1px solid var(--border-1);
+            color: var(--text-1);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .modal-subheading {
+            margin: 0 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-1);
+        }
+
+        .shortcuts {
+            margin: 0;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            align-items: center;
+            gap: 10px 16px;
+        }
+
+        .shortcuts dt {
+            display: flex;
+            gap: 4px;
+        }
+
+        .shortcuts dd {
+            margin: 0;
+        }
+
+        kbd {
+            min-width: 26px;
+            height: 26px;
+            padding: 0 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-2);
+            border-bottom-width: 2px;
+            border-radius: 7px;
+            background: var(--bg-2);
+            color: var(--text-1);
+            font-family: var(--font);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .modal-body .modal-note {
+            margin: 20px 0 0;
+            padding: 12px 14px;
+            display: flex;
+            gap: 10px;
+            border: 1px solid var(--border-1);
+            border-radius: 12px;
+            background: var(--bg-2);
+            font-size: 12.5px;
+            line-height: 1.6;
+        }
+
+        .modal-note i {
+            margin-top: 3px;
+            color: var(--text-3);
+        }
+
+        /* ── Motion ── */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
             }
 
-            .container {
-                border-radius: 0;
-                height: 100vh;
-                height: 100dvh;
-                border: none;
+            50% {
+                opacity: 0.35;
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
             }
 
-            .main-content {
+            20%,
+            60% {
+                transform: translateX(-4px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(4px);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ── Phones & tablets in portrait: video, (setup), toolbar, then the transcript ──
+           Only the transcript scrolls. The video sits outside every scrolling area, so a tap on it
+           always goes to YouTube instead of turning into a scroll of the page. */
+        @media (orientation: portrait) and (max-width: 1100px) {
+            :root {
+                --header-h: 52px;
+            }
+
+            .header {
+                padding: 0 16px;
+            }
+
+            .app {
                 display: flex;
                 flex-direction: column;
                 overflow: hidden;
             }
 
-            .left-panel {
-                border-right: none;
-                border-bottom: 1px solid var(--border-color);
-                flex: 0 0 auto;
-                max-height: 29vh;
+            .pane {
+                display: contents;
+            }
+
+            .pane>* {
+                flex-shrink: 0;
+            }
+
+            /* Capped so a tablet's transcript keeps room; YouTube letterboxes the video */
+            .video-frame {
+                order: 1;
+                max-height: 42vh;
+                max-height: 42dvh;
+                border: none;
+                border-bottom: 1px solid var(--border-1);
+                border-radius: 0;
+            }
+
+            .setup-toggle {
+                display: inline-flex;
+            }
+
+            /* Source link + captions: a panel that opens under the video, no scrolling to the top */
+            .setup {
+                order: 2;
                 display: flex;
                 flex-direction: column;
-                gap: 20px;
+                gap: 16px;
+                max-height: 50vh;
+                max-height: 50dvh;
+                padding: 16px;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                border-bottom: 1px solid var(--border-1);
             }
 
-            /* Push video to top on mobile */
-            .left-panel .video-container {
-                order: -1;
-                margin-bottom: 12px;
+            .app.setup-hidden .setup {
+                display: none;
             }
 
-            .right-panel {
+            .toolbar {
+                order: 3;
+                position: static;
+                margin: 0;
+                padding: 10px 16px;
+                gap: 8px;
+            }
+
+            .subtitle-list {
+                order: 4;
                 flex: 1 1 0;
                 min-height: 0;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                padding: 12px 16px 32px;
             }
-        }
 
-        @media (max-width: 768px) {
-            .controls-header {
+            .empty-state {
+                order: 5;
+                flex: 1 1 0;
+                min-height: 0;
+                overflow-y: auto;
+                margin: 16px;
+                padding: 32px 20px;
+                display: flex;
                 flex-direction: column;
-                align-items: flex-start;
-                gap: 16px;
-                padding: 16px;
-            }
-
-            .controls-header>div {
-                flex-wrap: wrap;
-                width: 100%;
-            }
-
-            .auto-scroll-wrap {
-                width: 100%;
-                justify-content: flex-end;
-            }
-
-            .controls-pill {
-                flex-wrap: wrap;
-                justify-content: center;
-                width: 100%;
-            }
-
-            #repeatBtn {
-                width: 100%;
+                align-items: center;
                 justify-content: center;
             }
+
+            .app.setup-hidden .empty-cta {
+                display: inline-flex;
+            }
+
+            /* The transcript is its own scroll area here, below the toolbar */
+            .subtitle-box {
+                scroll-margin-top: 0;
+            }
         }
 
-        /* Modal Styles */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-            z-index: 1000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.3s ease;
+        /* ── Phones in landscape & small windows: two compact panes ── */
+        @media (orientation: landscape) and (max-width: 1000px),
+        (orientation: landscape) and (max-height: 540px) {
+            :root {
+                --header-h: 48px;
+            }
+
+            .header {
+                padding: 0 16px;
+            }
+
+            .header-title {
+                font-size: 15px;
+            }
+
+            /* The transcript side gets a bit more room so its toolbar fits on one row */
+            .app {
+                grid-template-columns: minmax(0, 11fr) minmax(0, 14fr);
+            }
+
+            /* The video stays put; only the link + captions below it scroll */
+            .pane-left {
+                padding: 12px 12px 0;
+                gap: 12px;
+                overflow: hidden;
+            }
+
+            .video-frame {
+                max-height: calc(100vh - var(--header-h) - 24px);
+                max-height: calc(100dvh - var(--header-h) - 24px);
+            }
+
+            .setup {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                flex: 1 1 0;
+                min-height: 0;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                padding-bottom: 24px;
+            }
+
+            .pane-right {
+                padding: 0 12px 24px;
+            }
+
+            .toolbar {
+                margin: 0 -12px;
+                padding: 8px 12px;
+                gap: 8px;
+            }
+
+            .subtitle-list {
+                padding-top: 12px;
+            }
+
+            /* Short screens: tighter lines so more of the transcript fits */
+            .subtitle-box {
+                padding: 9px 12px 9px 14px;
+            }
+
+            .subtitle-time {
+                margin-bottom: 3px;
+            }
+
+            .subtitle-primary {
+                font-size: 14.5px;
+                line-height: 1.45;
+            }
+
+            .subtitle-secondary {
+                font-size: 13px;
+                line-height: 1.4;
+            }
         }
 
-        .modal-overlay.show {
-            opacity: 1;
+        /* ── Small phones ── */
+        @media (max-width: 520px) {
+
+            .header-title span,
+            .btn-label {
+                display: none;
+            }
+
+            #guideBtn,
+            #setupToggle {
+                width: auto;
+                aspect-ratio: 1;
+                padding: 0;
+            }
+
+            .setup-toggle .setup-chevron {
+                display: none;
+            }
+
+            .dropzone {
+                min-height: 100px;
+                padding: 14px 10px;
+            }
+
+            .subtitle-primary {
+                font-size: 15px;
+            }
         }
 
-        .modal-content {
-            background: var(--panel-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            width: 90%;
-            max-width: 500px;
-            padding: 30px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-            transform: translateY(20px);
-            transition: transform 0.3s ease;
-            position: relative;
+        /* ── Touch screens: bigger targets, 16px inputs so iOS doesn't zoom in ── */
+        @media (pointer: coarse) {
+
+            .pill-btn,
+            .line-counter,
+            .switch {
+                height: 40px;
+            }
+
+            .pill-btn.sm {
+                height: 36px;
+            }
+
+            .loop-group {
+                height: 44px;
+            }
+
+            .mini-btn {
+                height: 32px;
+                padding: 0 12px;
+            }
+
+            .time-input {
+                height: 32px;
+                font-size: 16px;
+            }
+
+            .url-field input {
+                height: 46px;
+                font-size: 16px;
+            }
+
+            .field-clear {
+                width: 28px;
+                height: 28px;
+            }
+
+            .dz-remove {
+                width: 32px;
+                height: 32px;
+                font-size: 12px;
+            }
+
+            .switch-track {
+                width: 48px;
+                height: 28px;
+            }
+
+            .switch-track::before {
+                width: 22px;
+                height: 22px;
+            }
+
+            .switch input:checked+.switch-track::before {
+                transform: translateX(20px);
+            }
+
+            .modal-close {
+                width: 40px;
+                height: 40px;
+            }
         }
 
-        .modal-overlay.show .modal-content {
-            transform: translateY(0);
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            cursor: pointer;
-            padding: 4px;
-            transition: color 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-close:hover {
-            color: var(--text-primary);
-        }
-
-        .modal-title {
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 20px;
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .modal-body {
-            color: var(--text-secondary);
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        .modal-body p {
-            margin-bottom: 15px;
-        }
-
-        .modal-body ul {
-            padding-left: 20px;
-            margin-bottom: 15px;
-        }
-
-        .modal-body li {
-            margin-bottom: 8px;
-        }
-
-        .info-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            cursor: pointer;
-            padding: 8px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-        }
-
-        .info-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--text-primary);
+        /* Keyboard shortcuts are no use without a keyboard */
+        @media (hover: none) and (pointer: coarse) {
+            .shortcuts-section {
+                display: none;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="header" style="justify-content: space-between; display: flex;">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z">
-                    </path>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-                <h1>YouTube Subtitle Player</h1>
-            </div>
-            <button class="info-btn" onclick="openInfoModal()" title="How to use">
-                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
+    <header class="header">
+        <div class="header-left">
+            <span class="header-logo" aria-hidden="true"><i class="fa-solid fa-closed-captioning"></i></span>
+            <h1 class="header-title">YouTube Subtitle Player <span>/ Dual captions</span></h1>
+        </div>
+        <div class="header-actions">
+            <button class="pill-btn setup-toggle" id="setupToggle" onclick="toggleSetupPanel()" aria-expanded="true"
+                aria-controls="setupPanel" aria-label="Source video and captions"
+                title="Show or hide the source video and captions">
+                <i class="fa-solid fa-sliders"></i>
+                <span class="btn-label">Source</span>
+                <i class="fa-solid fa-chevron-down setup-chevron" aria-hidden="true"></i>
+            </button>
+            <button class="pill-btn" id="guideBtn" onclick="openInfoModal()" aria-label="How to use"
+                title="How to use">
+                <i class="fa-regular fa-circle-question"></i>
+                <span class="btn-label">How to use</span>
             </button>
         </div>
+    </header>
 
-        <div class="main-content">
-            <!-- Left Panel -->
-            <div class="left-panel">
-                <div class="section">
-                    <h3>🔗 Source Video</h3>
-                    <div class="input-group">
-                        <input type="text" id="youtubeUrl" placeholder="Paste YouTube URL here..."
-                            oninput="handleYouTubeUrl()" />
-                    </div>
-                </div>
-
-                <div class="video-container" id="videoContainer">
-                    <div id="player"></div>
-                    <div class="video-placeholder" id="placeholder">
-                        <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                            style="margin-bottom:12px;opacity:0.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z">
-                            </path>
-                        </svg>
-                        <span>Awaiting video source</span>
-                    </div>
-                </div>
-
-                <div class="section">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                        <h3 style="margin:0;">📄 Captions</h3>
-                        <button class="danger" style="padding:6px 12px; font-size:12px;"
-                            onclick="clearSubtitles()">Remove All</button>
-                    </div>
-
-                    <div class="upload-grid">
-                        <div class="file-upload-wrapper">
-                            <input type="file" id="primarySrtFile" accept=".srt" onchange="handleFileUpload('primary')">
-                            <button id="removePrimaryBtn" class="remove-file-btn"
-                                onclick="removeSingleSubtitle('primary')" title="Remove primary subtitle">✕</button>
-                            <div class="file-upload-btn">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-                                </svg>
-                                <span>Primary (.srt)</span>
-                            </div>
-                            <div id="primaryFileInfo" class="file-info"></div>
-                        </div>
-
-                        <div class="file-upload-wrapper">
-                            <input type="file" id="secondarySrtFile" accept=".srt"
-                                onchange="handleFileUpload('secondary')">
-                            <button id="removeSecondaryBtn" class="remove-file-btn"
-                                onclick="removeSingleSubtitle('secondary')" title="Remove secondary subtitle">✕</button>
-                            <div class="file-upload-btn">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-                                </svg>
-                                <span>Secondary (.srt)</span>
-                            </div>
-                            <div id="secondaryFileInfo" class="file-info"></div>
-                        </div>
-                    </div>
+    <main class="app" id="app">
+        <!-- Left pane: video, then the setup (source link + captions). On desktop the link shows above the video. -->
+        <div class="pane pane-left">
+            <div class="video-frame" id="videoContainer">
+                <div id="player"></div>
+                <div class="video-placeholder" id="placeholder">
+                    <i class="fa-brands fa-youtube" aria-hidden="true"></i>
+                    <p>Paste a YouTube link to start</p>
                 </div>
             </div>
 
-            <!-- Right Panel -->
-            <div class="right-panel">
-                <div class="controls-header">
-                    <div style="display:flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                        <div class="controls-pill">
-                            <span style="font-size:13px; color:var(--text-secondary)">Loop</span>
-                            <div style="display:flex; align-items:center; gap:4px">
-                                <input type="number" id="repeatStart" class="time-input" value="0.0" min="0" step="0.1">
-                                <button title="Set to current video time" onclick="setRepeatStart()"
-                                    style="padding: 2px 6px; font-size:10px; border-radius:4px; background:rgba(255,255,255,0.1); color:var(--text-secondary)">Set</button>
-                            </div>
-                            <span style="color:var(--border-color)">→</span>
-                            <div style="display:flex; align-items:center; gap:4px">
-                                <input type="number" id="repeatEnd" class="time-input" value="10.0" min="0" step="0.1">
-                                <button title="Set to current video time" onclick="setRepeatEnd()"
-                                    style="padding: 2px 6px; font-size:10px; border-radius:4px; background:rgba(255,255,255,0.1); color:var(--text-secondary)">Set</button>
-                            </div>
-                        </div>
+            <div class="setup" id="setupPanel">
+                <section class="source-block">
+                    <label class="section-label" for="youtubeUrl">Source video</label>
+                    <div class="url-field">
+                        <i class="fa-brands fa-youtube" aria-hidden="true"></i>
+                        <input type="text" id="youtubeUrl" placeholder="Paste a YouTube URL or video ID…"
+                            autocomplete="off" spellcheck="false" oninput="handleYouTubeUrl()" />
+                        <button class="field-clear" id="urlClear" onclick="clearYouTubeUrl()" aria-label="Clear URL"
+                            title="Clear">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </section>
 
-                        <button id="repeatBtn" onclick="toggleRepeat()"
-                            style="background: rgba(255,255,255,0.1); padding: 8px 16px;">
-                            <span class="status-dot" id="repeatStatus"></span>
-                            <span id="repeatBtnText">Turn On</span>
+                <section class="card captions-card">
+                    <div class="card-head">
+                        <span class="section-label">Captions</span>
+                        <button class="pill-btn sm danger" onclick="clearSubtitles()">
+                            <i class="fa-regular fa-trash-can"></i> Remove all
                         </button>
                     </div>
 
-                    <div class="auto-scroll-wrap" style="display:flex; align-items:center; gap:12px;">
-                        <span style="font-size:13px; font-weight:500; color:var(--text-secondary)">Auto-scroll</span>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="autoScrollToggle" checked onchange="toggleAutoScroll()">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                </div>
+                    <div class="dropzones">
+                        <div class="dropzone" id="primaryZone">
+                            <input type="file" id="primarySrtFile" accept=".srt"
+                                onchange="handleFileUpload('primary')" aria-label="Upload primary subtitle file (.srt)">
+                            <button class="dz-remove" id="removePrimaryBtn" onclick="removeSingleSubtitle('primary')"
+                                aria-label="Remove primary subtitle" title="Remove">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            <i class="dz-icon dz-icon-idle fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+                            <i class="dz-icon dz-icon-loaded fa-solid fa-circle-check" aria-hidden="true"></i>
+                            <span class="dz-title">Primary</span>
+                            <span class="dz-hint" data-default=".srt · original language">.srt · original
+                                language</span>
+                            <span class="dz-file" id="primaryFileInfo"></span>
+                        </div>
 
-                <div class="subtitle-list" id="subtitleList">
-                    <div class="no-subtitles">
-                        <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                            style="margin-bottom:16px;opacity:0.3">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                            </path>
-                        </svg>
-                        <p>Upload subtitle files to follow along.</p>
+                        <div class="dropzone" id="secondaryZone">
+                            <input type="file" id="secondarySrtFile" accept=".srt"
+                                onchange="handleFileUpload('secondary')"
+                                aria-label="Upload secondary subtitle file (.srt)">
+                            <button class="dz-remove" id="removeSecondaryBtn"
+                                onclick="removeSingleSubtitle('secondary')" aria-label="Remove secondary subtitle"
+                                title="Remove">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            <i class="dz-icon dz-icon-idle fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+                            <i class="dz-icon dz-icon-loaded fa-solid fa-circle-check" aria-hidden="true"></i>
+                            <span class="dz-title">Secondary</span>
+                            <span class="dz-hint" data-default=".srt · translation">.srt · translation</span>
+                            <span class="dz-file" id="secondaryFileInfo"></span>
+                        </div>
                     </div>
-                </div>
+                </section>
             </div>
         </div>
-    </div>
 
-    <!-- Info Modal -->
-    <div class="modal-overlay" id="infoModal" onclick="closeInfoModal(event)">
-        <div class="modal-content" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeInfoModal()">
-                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
-                    </path>
-                </svg>
-            </button>
-            <div class="modal-title">
-                <svg width="24" height="24" fill="none" stroke="var(--accent)" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-                How to Use
+        <!-- Right pane: loop controls + transcript -->
+        <div class="pane pane-right">
+            <div class="toolbar" id="toolbar">
+                <button class="pill-btn ab-toggle" id="abToggle" onclick="toggleLoopEditor()" aria-expanded="false"
+                    aria-controls="loopGroup" title="Edit the loop points">
+                    A–B <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+
+                <div class="loop-group" id="loopGroup">
+                    <label class="loop-point" title="Loop start (seconds)">
+                        <span class="loop-tag">A</span>
+                        <input type="number" id="repeatStart" class="time-input" value="0.0" min="0" step="0.1"
+                            inputmode="decimal" aria-label="Loop start in seconds" oninput="syncLoopFromInputs()">
+                    </label>
+                    <button class="mini-btn" onclick="setRepeatStart()"
+                        title="Set A to the current video time">Set</button>
+                    <i class="fa-solid fa-arrow-right-long loop-arrow" aria-hidden="true"></i>
+                    <label class="loop-point" title="Loop end (seconds)">
+                        <span class="loop-tag">B</span>
+                        <input type="number" id="repeatEnd" class="time-input" value="10.0" min="0" step="0.1"
+                            inputmode="decimal" aria-label="Loop end in seconds" oninput="syncLoopFromInputs()">
+                    </label>
+                    <button class="mini-btn" onclick="setRepeatEnd()"
+                        title="Set B to the current video time">Set</button>
+                </div>
+
+                <button class="pill-btn loop-toggle" id="repeatBtn" onclick="toggleRepeat()" aria-pressed="false"
+                    title="Toggle loop (L)">
+                    <span class="status-dot" id="repeatStatus"></span>
+                    <span id="repeatBtnText">Loop off</span>
+                    <span class="loop-short">Loop</span>
+                </button>
+
+                <button class="line-counter" id="lineCounter" onclick="scrollToActiveLine()"
+                    title="Scroll to the current line" hidden>
+                    <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
+                    <span id="lineCounterText"></span>
+                </button>
+
+                <label class="switch" title="Keep the current line in view">
+                    <span class="label-full">Auto-scroll</span>
+                    <span class="label-short">Auto</span>
+                    <input type="checkbox" id="autoScrollToggle" checked onchange="toggleAutoScroll()">
+                    <span class="switch-track" aria-hidden="true"></span>
+                </label>
+
+                <p class="loop-hint" id="loopHint" role="status">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    B must be later than A.
+                </p>
+            </div>
+
+            <div class="subtitle-list" id="subtitleList"></div>
+
+            <div class="empty-state" id="emptyState">
+                <i class="fa-regular fa-closed-captioning" aria-hidden="true"></i>
+                <p class="empty-title">No captions yet</p>
+                <p>Upload .srt files to follow along. Primary = original language · Secondary = translation</p>
+                <button class="pill-btn empty-cta" onclick="toggleSetupPanel(true, false)">
+                    <i class="fa-solid fa-sliders"></i> Add video &amp; captions
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Guide modal -->
+    <div class="modal-backdrop" id="infoModal" aria-hidden="true" onclick="closeInfoModal(event)">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="infoTitle"
+            onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div>
+                    <span class="section-label">Guide</span>
+                    <h2 class="modal-title" id="infoTitle">How to use</h2>
+                </div>
+                <button class="modal-close" onclick="closeInfoModal(event)" aria-label="Close guide">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
             <div class="modal-body">
-                <p>Welcome to <strong>YouTube Subtitle Player</strong>! This tool helps you learn languages and dissect
-                    videos by giving you powerful subtitle controls.</p>
-                <ul>
-                    <li><strong>1. Add Video:</strong> Paste any YouTube URL into the Source Video box. The video will
-                        load automatically.</li>
-                    <li><strong>2. Add Subtitles:</strong> Download `.srt` subtitle files (e.g., from <a
-                            href="https://downsub.com/" target="_blank"
-                            style="color: var(--accent); text-decoration: none;">downsub.com</a>) and click or drag them
-                        into
-                        the Primary/Secondary caption boxes.</li>
-                    <li><strong>3. Follow Along:</strong> Play the video and the subtitles will automatically sync and
-                        scroll. If you click a subtitle, the video will jump directly to that timestamp.</li>
-                    <li><strong>4. Loop Practice:</strong> Use the loop controls to practice specific segments. Click
-                        the 'Set' buttons while playing to quickly capture the current times, then click 'Turn On' to
-                        auto-repeat that section continuously.</li>
-                </ul>
+                <p>Follow any YouTube video line by line with two synced caption tracks. Handy for learning a
+                    language.</p>
+                <ol class="steps">
+                    <li>
+                        <span class="step-num">1</span>
+                        <div><strong>Add a video.</strong> Paste a YouTube URL (or video ID) into <em>Source
+                                video</em>. It loads automatically.</div>
+                    </li>
+                    <li>
+                        <span class="step-num">2</span>
+                        <div><strong>Add captions.</strong> Download <code>.srt</code> files (e.g. from <a
+                                href="https://downsub.com/" target="_blank" rel="noopener">downsub.com</a>), then tap
+                            or drag them into <em>Primary</em> (original language) and <em>Secondary</em>
+                            (translation).</div>
+                    </li>
+                    <li>
+                        <span class="step-num">3</span>
+                        <div><strong>Follow along.</strong> The current line is highlighted and kept in view. Click
+                            or tap any line to jump to it.</div>
+                    </li>
+                    <li>
+                        <span class="step-num">4</span>
+                        <div><strong>Loop a segment.</strong> Press <em>Set</em> next to A and B while the video
+                            plays (or type the seconds), then turn the loop on. B must be later than A. On a small
+                            screen, the A and B fields open from the <em>A–B</em> button.</div>
+                    </li>
+                </ol>
+
+                <div class="shortcuts-section">
+                    <h3 class="modal-subheading"><i class="fa-regular fa-keyboard" aria-hidden="true"></i> Keyboard
+                        shortcuts</h3>
+                    <dl class="shortcuts">
+                        <dt><kbd>Space</kbd></dt>
+                        <dd>Play / pause</dd>
+                        <dt><kbd>←</kbd><kbd>→</kbd></dt>
+                        <dd>Previous / next line</dd>
+                        <dt><kbd>L</kbd></dt>
+                        <dd>Loop on / off</dd>
+                        <dt><kbd>Esc</kbd></dt>
+                        <dd>Close this guide</dd>
+                    </dl>
+                    <p class="modal-note">
+                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                        <span>Shortcuts pause while you type in a field. When the video itself has focus, YouTube's
+                            own keys apply instead: click outside the video to use these.</span>
+                    </p>
+                </div>
             </div>
         </div>
     </div>
@@ -853,37 +1826,78 @@
         let currentVideoId = "";
         let autoScrollEnabled = true;
         let isYTReady = false;
+        let activeLineIndex = -1;    // highlighted line, -1 while the video is between lines
+        let lastCounterIndex = null; // line number the counter shows (null = needs a refresh)
+        let pendingJump = null;      // line we just jumped to, held until the player catches up
+        let setupAutoClose = true;   // hide the setup panel the first time the video plays with captions
 
+        const CAPTION_IDS = {
+            primary: { input: "primarySrtFile", zone: "primaryZone", info: "primaryFileInfo" },
+            secondary: { input: "secondarySrtFile", zone: "secondaryZone", info: "secondaryFileInfo" },
+        };
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // ── Guide modal ──
         function openInfoModal() {
             const modal = document.getElementById("infoModal");
-            modal.style.display = "flex";
-            // Force reflow for transition
-            modal.offsetHeight;
-            modal.classList.add("show");
+            modal.classList.add("open");
+            modal.setAttribute("aria-hidden", "false");
+            modal.querySelector(".modal-close").focus({ preventScroll: true });
         }
 
         function closeInfoModal(e) {
             const modal = document.getElementById("infoModal");
-            modal.classList.remove("show");
-            setTimeout(() => {
-                modal.style.display = "none";
-            }, 300); // Wait for transition
+            if (!modal.classList.contains("open")) return;
+            modal.classList.remove("open");
+            modal.setAttribute("aria-hidden", "true");
+            // Keyboard users go back to the guide button; mouse users keep no leftover focus
+            const viaKeyboard = e && (e.type === "keydown" || e.detail === 0);
+            if (viaKeyboard) document.getElementById("guideBtn").focus();
+            else if (modal.contains(document.activeElement)) document.activeElement.blur();
+        }
+
+        function isInfoModalOpen() {
+            return document.getElementById("infoModal").classList.contains("open");
         }
 
         function toggleAutoScroll() {
             autoScrollEnabled = document.getElementById("autoScrollToggle").checked;
+            if (autoScrollEnabled) scrollToActiveLine();
         }
 
+        // ── Setup panel (source link + captions), shown/hidden from the header in the portrait layout ──
+        // It is open while nothing is loaded and closes itself the first time the video plays with
+        // captions loaded. Opening or closing it by hand turns that automatic close off.
+        function toggleSetupPanel(open, byUser = true) {
+            const app = document.getElementById("app");
+            const show = typeof open === "boolean" ? open : app.classList.contains("setup-hidden");
+            app.classList.toggle("setup-hidden", !show);
+            document.getElementById("setupToggle").setAttribute("aria-expanded", String(show));
+            if (byUser) setupAutoClose = false;
+            // The transcript area just changed size: keep the current line in view
+            requestAnimationFrame(() => {
+                if (autoScrollEnabled) scrollToActiveLine();
+            });
+        }
+
+        // ── Source video ──
         function handleYouTubeUrl() {
-            const url = document.getElementById("youtubeUrl").value.trim();
+            const input = document.getElementById("youtubeUrl");
+            const url = input.value.trim();
+            document.getElementById("urlClear").classList.toggle("visible", input.value.length > 0);
+
             if (!url) {
-                document.getElementById("placeholder").style.display = "flex";
+                document.getElementById("placeholder").hidden = false;
+                if (player && typeof player.pauseVideo === "function") player.pauseVideo();
                 return;
             }
             const videoId = extractVideoId(url);
-            if (videoId && videoId !== currentVideoId) {
+            if (!videoId) return;
+
+            // Hide the placeholder for every valid link, including the same video pasted again
+            document.getElementById("placeholder").hidden = true;
+            if (videoId !== currentVideoId) {
                 currentVideoId = videoId;
-                document.getElementById("placeholder").style.display = "none";
                 if (player && typeof player.loadVideoById === "function") {
                     try {
                         player.loadVideoById(videoId);
@@ -895,6 +1909,13 @@
                     createPlayer();
                 }
             }
+        }
+
+        function clearYouTubeUrl() {
+            const input = document.getElementById("youtubeUrl");
+            input.value = "";
+            handleYouTubeUrl();
+            input.focus();
         }
 
         function extractVideoId(url) {
@@ -910,78 +1931,79 @@
             return null;
         }
 
+        // ── Captions ──
         function handleFileUpload(type) {
-            const fileInput = type === "primary" ? document.getElementById("primarySrtFile") : document.getElementById("secondarySrtFile");
-            const fileInfoDiv = type === "primary" ? document.getElementById("primaryFileInfo") : document.getElementById("secondaryFileInfo");
+            const fileInput = document.getElementById(CAPTION_IDS[type].input);
             const file = fileInput.files[0];
+            if (!file) return;
 
-            if (file) {
-                if (!file.name.endsWith(".srt")) {
-                    alert("Please upload a valid .srt file!");
+            if (!file.name.toLowerCase().endsWith(".srt")) {
+                fileInput.value = "";
+                flashDropzoneError(type, "Only .srt files are supported");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const content = e.target.result;
+                if (parseSRT(content).length === 0) {
                     fileInput.value = "";
+                    flashDropzoneError(type, "No subtitles found in this file");
                     return;
                 }
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    const content = e.target.result;
-                    if (type === "primary") {
-                        primarySrtContent = content;
-                        document.getElementById("removePrimaryBtn").style.display = "flex";
-                    } else {
-                        secondarySrtContent = content;
-                        document.getElementById("removeSecondaryBtn").style.display = "flex";
-                    }
-                    fileInfoDiv.textContent = file.name;
-                    if (primarySrtContent || secondarySrtContent) loadSubtitles();
-                };
-                reader.readAsText(file);
-            }
+                if (type === "primary") primarySrtContent = content;
+                else secondarySrtContent = content;
+                setDropzoneState(type, file.name);
+                loadSubtitles();
+            };
+            reader.readAsText(file);
+        }
+
+        function setDropzoneState(type, fileName) {
+            const ids = CAPTION_IDS[type];
+            const info = document.getElementById(ids.info);
+            document.getElementById(ids.zone).classList.toggle("loaded", Boolean(fileName));
+            info.textContent = fileName || "";
+            info.title = fileName || "";
+        }
+
+        function flashDropzoneError(type, message) {
+            const zone = document.getElementById(CAPTION_IDS[type].zone);
+            const hint = zone.querySelector(".dz-hint");
+            zone.classList.add("error");
+            hint.textContent = message;
+            clearTimeout(zone.errorTimer);
+            zone.errorTimer = setTimeout(() => {
+                zone.classList.remove("error");
+                hint.textContent = hint.dataset.default;
+            }, 3000);
         }
 
         function removeSingleSubtitle(type) {
-            const fileInput = type === "primary" ? document.getElementById("primarySrtFile") : document.getElementById("secondarySrtFile");
-            const fileInfoDiv = type === "primary" ? document.getElementById("primaryFileInfo") : document.getElementById("secondaryFileInfo");
-            const removeBtn = type === "primary" ? document.getElementById("removePrimaryBtn") : document.getElementById("removeSecondaryBtn");
+            document.getElementById(CAPTION_IDS[type].input).value = "";
+            setDropzoneState(type, "");
+            if (type === "primary") primarySrtContent = "";
+            else secondarySrtContent = "";
 
-            // Clear input data
-            fileInput.value = "";
-            fileInfoDiv.textContent = "";
-            removeBtn.style.display = "none";
-
-            // Clear content
-            if (type === "primary") {
-                primarySrtContent = "";
-            } else {
-                secondarySrtContent = "";
-            }
-
-            // Reload layout or show empty state
-            if (!primarySrtContent && !secondarySrtContent) {
-                clearSubtitles();
-            } else {
-                loadSubtitles();
-            }
+            if (!primarySrtContent && !secondarySrtContent) clearSubtitles();
+            else loadSubtitles();
         }
 
         function clearSubtitles() {
-            document.getElementById("primarySrtFile").value = "";
-            document.getElementById("secondarySrtFile").value = "";
-            document.getElementById("primaryFileInfo").textContent = "";
-            document.getElementById("secondaryFileInfo").textContent = "";
-
-            const removePrimaryBtn = document.getElementById("removePrimaryBtn");
-            if (removePrimaryBtn) removePrimaryBtn.style.display = "none";
-            const removeSecondaryBtn = document.getElementById("removeSecondaryBtn");
-            if (removeSecondaryBtn) removeSecondaryBtn.style.display = "none";
-
+            Object.keys(CAPTION_IDS).forEach((type) => {
+                document.getElementById(CAPTION_IDS[type].input).value = "";
+                setDropzoneState(type, "");
+            });
             primarySrtContent = "";
             secondarySrtContent = "";
             subtitles = [];
-            document.getElementById("subtitleList").innerHTML = `
-          <div class="no-subtitles">
-            <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-bottom:16px;opacity:0.3"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            <p>Upload subtitle files to follow along.</p>
-          </div>`;
+            activeLineIndex = -1;
+            pendingJump = null;
+            document.getElementById("subtitleList").innerHTML = "";
+            document.getElementById("emptyState").hidden = false;
+            updateLineCounter(-1);
+            // Empty again: show the setup so new captions can be added, and close it on the next play
+            setupAutoClose = true;
+            toggleSetupPanel(true, false);
         }
 
         function loadSubtitles() {
@@ -1010,7 +2032,7 @@
             const text = srtText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
             const blocks = text.trim().split(/\n{2,}/);
             const parsed = [];
-            // Create RegExp from string to prevent HTML formatter from mangling '-->' 
+            // Create RegExp from string to prevent HTML formatter from mangling '-->'
             const srtPattern = new RegExp("(\\d{2}):(\\d{2}):(\\d{2})[,.](\\d{3})\\s*-->\\s*(\\d{2}):(\\d{2}):(\\d{2})[,.](\\d{3})");
 
             blocks.forEach((block) => {
@@ -1038,39 +2060,127 @@
             return parsed;
         }
 
+        // ── Transcript ──
         function displaySubtitles() {
             const container = document.getElementById("subtitleList");
             container.innerHTML = "";
+            activeLineIndex = -1;
+            pendingJump = null;
 
             if (subtitles.length === 0) return clearSubtitles();
 
+            document.getElementById("emptyState").hidden = true;
+            const fragment = document.createDocumentFragment();
             subtitles.forEach((sub, index) => {
                 const subDiv = document.createElement("div");
                 subDiv.className = "subtitle-box";
                 subDiv.onclick = () => jumpToSubtitle(index);
                 subDiv.innerHTML = `
-            <div class="subtitle-time">${formatTime(sub.start)} → ${formatTime(sub.end)}</div>
+            <div class="subtitle-time"><i class="fa-solid fa-play" aria-hidden="true"></i>${formatTime(sub.start)} → ${formatTime(sub.end)}</div>
             ${sub.primary ? `<div class="subtitle-primary">${sub.primary}</div>` : ''}
             ${sub.secondary ? `<div class="subtitle-secondary">${sub.secondary}</div>` : ''}
           `;
-                container.appendChild(subDiv);
+                fragment.appendChild(subDiv);
             });
+            container.appendChild(fragment);
+
+            lastCounterIndex = null;
+            const time = player && typeof player.getCurrentTime === "function" ? player.getCurrentTime() : -1;
+            updateLineCounter(currentLineIndex(time));
         }
 
-        function jumpToSubtitle(index) {
-            if (player && subtitles[index]) {
-                document.querySelectorAll(".subtitle-box").forEach((el, idx) => {
-                    if (idx === index) {
-                        el.classList.add("active");
-                        if (autoScrollEnabled) el.scrollIntoView({ behavior: "smooth", block: "center" });
-                    } else {
-                        el.classList.remove("active");
-                    }
-                });
-                player.seekTo(subtitles[index].start, true);
+        // Line playing at `time`. Ranges are half-open, so a line that starts exactly where the
+        // previous one ends wins the shared timestamp.
+        function findActiveIndex(time) {
+            return subtitles.findIndex((sub) => time >= sub.start && time < sub.end);
+        }
+
+        // Like findActiveIndex, but between lines it returns the last line that already started
+        // (-1 before the first line).
+        function currentLineIndex(time) {
+            const active = findActiveIndex(time);
+            if (active !== -1) return active;
+            let last = -1;
+            subtitles.forEach((sub, index) => {
+                if (sub.start <= time) last = index;
+            });
+            return last;
+        }
+
+        function setActiveLine(index, scroll) {
+            if (index === activeLineIndex) return;
+            const boxes = document.getElementById("subtitleList").children;
+            if (boxes[activeLineIndex]) boxes[activeLineIndex].classList.remove("active");
+            activeLineIndex = index;
+            if (boxes[index]) {
+                boxes[index].classList.add("active");
+                if (scroll) scrollLineIntoView(boxes[index], "center");
             }
         }
 
+        function scrollLineIntoView(el, block) {
+            // Scroll margins come from the toolbar height; refresh it first, since the
+            // ResizeObserver only reports after this frame (e.g. right after a rotation)
+            updateStickyOffsets();
+            // Nearby lines glide into view; far jumps (a seek, a rotation) snap instead of a long slide
+            const rect = el.getBoundingClientRect();
+            const far = rect.bottom < -window.innerHeight || rect.top > 2 * window.innerHeight;
+            el.scrollIntoView({ behavior: reduceMotion || far ? "auto" : "smooth", block });
+        }
+
+        function scrollToActiveLine() {
+            const index = activeLineIndex !== -1 ? activeLineIndex : lastCounterIndex;
+            const box = document.getElementById("subtitleList").children[index];
+            if (box) scrollLineIntoView(box, "center");
+        }
+
+        function updateLineCounter(index) {
+            const counter = document.getElementById("lineCounter");
+            if (subtitles.length === 0) {
+                counter.hidden = true;
+                lastCounterIndex = null;
+                return;
+            }
+            if (index === lastCounterIndex) return;
+            lastCounterIndex = index;
+            counter.hidden = false;
+            // "Line" is hidden on narrow toolbars, leaving "12 / 451"
+            document.getElementById("lineCounterText").innerHTML = index >= 0
+                ? `<span class="counter-word">Line </span><strong>${index + 1}</strong> / ${subtitles.length}`
+                : `${subtitles.length} lines`;
+        }
+
+        function jumpToSubtitle(index) {
+            const sub = subtitles[index];
+            if (!sub || !player || typeof player.seekTo !== "function") return;
+            pendingJump = { index, start: sub.start, end: sub.end, at: performance.now() };
+            setActiveLine(index, autoScrollEnabled);
+            updateLineCounter(index);
+            player.seekTo(sub.start, true);
+        }
+
+        // ←/→: previous/next line. Between lines, ← replays the line that just ended.
+        function stepLine(direction) {
+            if (subtitles.length === 0 || !player || typeof player.getCurrentTime !== "function") return;
+            const insideLine = activeLineIndex !== -1;
+            const index = insideLine ? activeLineIndex : currentLineIndex(player.getCurrentTime());
+            let target = direction > 0 ? index + 1 : (insideLine ? index - 1 : index);
+            target = Math.max(0, Math.min(subtitles.length - 1, target));
+            jumpToSubtitle(target);
+            if (!autoScrollEnabled) {
+                const box = document.getElementById("subtitleList").children[target];
+                if (box) scrollLineIntoView(box, "nearest");
+            }
+        }
+
+        function togglePlayPause() {
+            if (!player || typeof player.getPlayerState !== "function") return;
+            const state = player.getPlayerState();
+            if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) player.pauseVideo();
+            else player.playVideo();
+        }
+
+        // ── YouTube player ──
         function onYouTubeIframeAPIReady() {
             isYTReady = true;
             if (currentVideoId && !player) {
@@ -1087,37 +2197,50 @@
         }
 
         function onPlayerReady() { startSubtitleSync(); }
-        function onPlayerStateChange(event) { if (event.data == YT.PlayerState.PLAYING) startSubtitleSync(); }
+
+        function onPlayerStateChange(event) {
+            if (event.data != YT.PlayerState.PLAYING) return;
+            startSubtitleSync();
+            // Captions are loaded and the video started: move the setup out of the way (once)
+            if (setupAutoClose && subtitles.length > 0) {
+                setupAutoClose = false;
+                toggleSetupPanel(false, false);
+            }
+        }
 
         function startSubtitleSync() {
             if (checkInterval) clearInterval(checkInterval);
+            checkInterval = setInterval(syncTick, 100);
+        }
 
-            checkInterval = setInterval(() => {
-                if (!player || !player.getCurrentTime) return;
-                const currentTime = player.getCurrentTime();
+        function syncTick() {
+            if (!player || !player.getCurrentTime) return;
+            const currentTime = player.getCurrentTime();
 
-                if (subtitles.length > 0) {
-                    const activeIndex = subtitles.findIndex(sub => currentTime >= sub.start && currentTime <= sub.end);
-                    if (activeIndex !== -1) {
-                        const activeEl = document.querySelectorAll(".subtitle-box")[activeIndex];
+            if (subtitles.length > 0) syncHighlight(currentTime);
 
-                        if (activeEl && !activeEl.classList.contains("active")) {
-                            document.querySelectorAll(".subtitle-box.active").forEach(el => el.classList.remove("active"));
-                            activeEl.classList.add("active");
+            // B <= A would seek forever, so an invalid range pauses the loop instead
+            if (repeatEnabled && isLoopValid() && currentTime >= repeatEnd) {
+                player.seekTo(repeatStart, true);
+            }
+        }
 
-                            if (autoScrollEnabled) {
-                                activeEl.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
-                            }
-                        }
-                    } else {
-                        document.querySelectorAll(".subtitle-box.active").forEach(el => el.classList.remove("active"));
-                    }
+        function syncHighlight(currentTime) {
+            if (pendingJump) {
+                const { index, start, end, at } = pendingJump;
+                const reached = currentTime >= start && currentTime < end;
+                // Seeks are not exact and getCurrentTime() can lag behind: keep the chosen line meanwhile
+                const settling = currentTime >= start - 0.5 && currentTime < end;
+                const recent = performance.now() - at < 1000;
+                if (!reached && (settling || recent)) {
+                    setActiveLine(index, false);
+                    updateLineCounter(index);
+                    return;
                 }
-
-                if (repeatEnabled && currentTime >= repeatEnd) {
-                    player.seekTo(repeatStart, true);
-                }
-            }, 100);
+                pendingJump = null;
+            }
+            setActiveLine(findActiveIndex(currentTime), autoScrollEnabled);
+            updateLineCounter(currentLineIndex(currentTime));
         }
 
         function formatTime(seconds) {
@@ -1126,44 +2249,160 @@
             return `${mins}:${secs.toString().padStart(2, "0")}`;
         }
 
+        // ── Loop A → B ──
+        function readSeconds(id, valueWhenEmpty) {
+            const raw = document.getElementById(id).value.trim();
+            if (raw === "") return valueWhenEmpty;
+            const value = Number(raw);
+            return Number.isFinite(value) && value >= 0 ? value : NaN;
+        }
+
+        // A/B edits apply right away, also while the loop is running
+        function syncLoopFromInputs() {
+            repeatStart = readSeconds("repeatStart", 0);
+            repeatEnd = readSeconds("repeatEnd", NaN);
+            updateLoopUI();
+        }
+
+        function isLoopValid() {
+            return Number.isFinite(repeatStart) && Number.isFinite(repeatEnd) && repeatEnd > repeatStart;
+        }
+
+        function updateLoopUI() {
+            const valid = isLoopValid();
+            const btn = document.getElementById("repeatBtn");
+            document.getElementById("loopGroup").classList.toggle("invalid", !valid);
+            document.getElementById("loopHint").classList.toggle("show", !valid);
+            btn.classList.toggle("active", repeatEnabled);
+            btn.classList.toggle("suspended", repeatEnabled && !valid);
+            btn.setAttribute("aria-pressed", String(repeatEnabled));
+            document.getElementById("repeatStatus").classList.toggle("active", repeatEnabled && valid);
+            document.getElementById("repeatBtnText").textContent =
+                !repeatEnabled ? "Loop off" : valid ? "Looping" : "Loop paused";
+        }
+
+        // On narrow toolbars the A/B fields fold behind the A–B button
+        function toggleLoopEditor(force) {
+            const open = document.getElementById("toolbar").classList.toggle("ab-open", force);
+            document.getElementById("abToggle").setAttribute("aria-expanded", String(open));
+        }
+
         function setRepeatStart() {
-            if (player && player.getCurrentTime) {
-                const currentTime = player.getCurrentTime();
-                document.getElementById("repeatStart").value = currentTime.toFixed(1);
-                if (repeatEnabled) repeatStart = currentTime;
-            }
+            if (!player || !player.getCurrentTime) return;
+            document.getElementById("repeatStart").value = player.getCurrentTime().toFixed(1);
+            syncLoopFromInputs();
         }
 
         function setRepeatEnd() {
-            if (player && player.getCurrentTime) {
-                const currentTime = player.getCurrentTime();
-                document.getElementById("repeatEnd").value = currentTime.toFixed(1);
-                if (repeatEnabled) repeatEnd = currentTime;
-            }
+            if (!player || !player.getCurrentTime) return;
+            document.getElementById("repeatEnd").value = player.getCurrentTime().toFixed(1);
+            syncLoopFromInputs();
         }
 
         function toggleRepeat() {
-            repeatEnabled = !repeatEnabled;
-            repeatStart = parseFloat(document.getElementById("repeatStart").value) || 0;
-            repeatEnd = parseFloat(document.getElementById("repeatEnd").value) || 10;
-
-            const btn = document.getElementById("repeatBtn");
-            const status = document.getElementById("repeatStatus");
-            const text = document.getElementById("repeatBtnText");
-
-            if (repeatEnabled) {
-                btn.style.background = 'rgba(0, 230, 118, 0.1)';
-                btn.style.color = '#00e676';
-                status.classList.add("active");
-                text.textContent = "Active";
-                if (player) player.seekTo(repeatStart, true);
-            } else {
-                btn.style.background = 'rgba(255,255,255,0.1)';
-                btn.style.color = 'white';
-                status.classList.remove("active");
-                text.textContent = "Turn On";
+            syncLoopFromInputs();
+            if (!repeatEnabled && !isLoopValid()) {
+                // Refuse to start an impossible loop and point at the A/B fields (opening them if folded)
+                toggleLoopEditor(true);
+                const group = document.getElementById("loopGroup");
+                group.classList.remove("shake");
+                void group.offsetWidth; // restart the animation
+                group.classList.add("shake");
+                return;
             }
+            repeatEnabled = !repeatEnabled;
+            updateLoopUI();
+            if (repeatEnabled && player && typeof player.seekTo === "function") player.seekTo(repeatStart, true);
         }
+
+        // ── Keyboard shortcuts ──
+        const NATIVE_SPACE_TARGETS = "button, a[href], select, textarea, [role='button'], input[type='checkbox'], input[type='radio']";
+
+        function isTypingField(el) {
+            if (!el || !el.tagName) return false;
+            if (el.isContentEditable || el.tagName === "TEXTAREA" || el.tagName === "SELECT") return true;
+            if (el.tagName !== "INPUT") return false;
+            return !["checkbox", "radio", "button", "submit", "reset", "file", "range", "color"].includes(el.type);
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+
+            if (isInfoModalOpen()) {
+                if (e.key === "Escape") {
+                    e.preventDefault();
+                    closeInfoModal(e);
+                }
+                return;
+            }
+
+            const target = e.target;
+            if (isTypingField(target)) {
+                if (e.key === "Enter" || e.key === "Escape") target.blur();
+                return;
+            }
+
+            if (e.key === " ") {
+                // A button focused with the keyboard keeps its normal Space behaviour
+                if (target.closest && target.closest(NATIVE_SPACE_TARGETS)) return;
+                e.preventDefault();
+                if (!e.repeat) togglePlayPause();
+            } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault();
+                stepLine(e.key === "ArrowRight" ? 1 : -1);
+            } else if (e.key === "l" || e.key === "L") {
+                e.preventDefault();
+                if (!e.repeat) toggleRepeat();
+            }
+        });
+
+        // After a mouse click, drop focus from buttons and toggles so Space keeps controlling the video
+        document.addEventListener("click", (e) => {
+            if (e.detail === 0) return; // keyboard activation: keep focus where it is
+            const clicked = e.target.closest && e.target.closest("button, label, input");
+            const control = clicked && clicked.tagName === "LABEL" ? clicked.control : clicked;
+            if (!control || !control.matches("button, input[type='checkbox'], input[type='file']")) return;
+            setTimeout(() => {
+                if (document.activeElement === control) control.blur();
+            }, 0);
+        });
+
+        // ── Drag & drop ──
+        Object.values(CAPTION_IDS).forEach((ids) => {
+            const zone = document.getElementById(ids.zone);
+            const input = document.getElementById(ids.input);
+            input.addEventListener("dragenter", () => zone.classList.add("dragover"));
+            input.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+            input.addEventListener("drop", () => zone.classList.remove("dragover"));
+        });
+
+        // A file dropped anywhere else must not make the browser leave the page
+        ["dragover", "drop"].forEach((type) => {
+            window.addEventListener(type, (e) => {
+                if (e.target.matches && e.target.matches(".dropzone input[type='file']")) return;
+                e.preventDefault();
+                if (type === "dragover" && e.dataTransfer) e.dataTransfer.dropEffect = "none";
+            });
+        });
+
+        // ── Layout helpers ──
+        // Desktop & landscape: transcript lines scroll clear of the sticky toolbar
+        function updateStickyOffsets() {
+            document.documentElement.style.setProperty("--toolbar-h", document.getElementById("toolbar").offsetHeight + "px");
+        }
+
+        if ("ResizeObserver" in window) {
+            new ResizeObserver(updateStickyOffsets).observe(document.getElementById("toolbar"));
+        }
+
+        // Rotating switches between the one-column and two-pane layouts: bring the current line back
+        window.matchMedia("(orientation: portrait)").addEventListener("change", () => {
+            requestAnimationFrame(() => {
+                if (autoScrollEnabled) scrollToActiveLine();
+            });
+        });
+
+        updateLoopUI();
 
         if (window.YT && window.YT.Player) {
             onYouTubeIframeAPIReady();
