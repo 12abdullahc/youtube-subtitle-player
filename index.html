@@ -202,6 +202,18 @@
             text-overflow: ellipsis;
         }
 
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        /* Video button: highlighted while the video is hidden */
+        .video-toggle[aria-pressed="true"] {
+            background: var(--bg-hover);
+        }
+
         /* Toolbar button that shows/hides the source link + captions; only in the portrait layout (see below) */
         .setup-toggle {
             display: none;
@@ -352,6 +364,17 @@
             width: 100%;
             height: 100%;
             border: 0;
+        }
+
+        /* Hidden video: moved off screen rather than display:none, so YouTube keeps playing and the
+           transcript keeps following, just like a video scrolled out of view. Its space is freed. */
+        .app.video-hidden .video-frame {
+            position: fixed;
+            top: 0;
+            left: -10000px;
+            width: 480px;
+            height: 270px;
+            max-height: none;
         }
 
         .video-placeholder {
@@ -815,6 +838,17 @@
             display: none;
         }
 
+        /* Set by fitAutoScrollLabel(): "Auto-scroll", then "Auto", then no text as the toolbar narrows */
+        .toolbar[data-auto-label="short"] .label-full,
+        .toolbar[data-auto-label="none"] .label-full,
+        .toolbar[data-auto-label="none"] .label-short {
+            display: none;
+        }
+
+        .toolbar[data-auto-label="short"] .label-short {
+            display: inline;
+        }
+
         .loop-hint {
             flex-basis: 100%;
             margin: 0;
@@ -879,13 +913,11 @@
             }
 
             .setup-toggle .btn-label,
-            .label-full,
             #repeatBtnText {
                 display: none;
             }
 
-            .loop-short,
-            .label-short {
+            .loop-short {
                 display: inline;
             }
         }
@@ -1174,7 +1206,8 @@
             color: var(--text-1);
         }
 
-        .shortcuts {
+        /* Two-column lists in the guide: a key or button on the left, what it does on the right */
+        .guide-list {
             margin: 0;
             display: grid;
             grid-template-columns: auto 1fr;
@@ -1182,13 +1215,49 @@
             gap: 10px 16px;
         }
 
-        .shortcuts dt {
+        .guide-list dt {
             display: flex;
             gap: 4px;
         }
 
-        .shortcuts dd {
+        .guide-list dd {
             margin: 0;
+        }
+
+        .guide-buttons {
+            margin-bottom: 22px;
+        }
+
+        /* Small copies of the real buttons, so the guide matches what's on screen */
+        .guide-chip {
+            min-width: 34px;
+            height: 28px;
+            padding: 0 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 1px solid var(--border-2);
+            border-radius: 9999px;
+            color: var(--text-1);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .guide-chip i {
+            font-size: 11px;
+        }
+
+        .guide-chip .fa-chevron-down {
+            font-size: 9px;
+        }
+
+        .guide-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--text-3);
         }
 
         kbd {
@@ -1449,7 +1518,8 @@
                 display: none;
             }
 
-            #guideBtn {
+            #guideBtn,
+            #videoToggle {
                 width: auto;
                 aspect-ratio: 1;
                 padding: 0;
@@ -1542,10 +1612,18 @@
             <span class="header-logo" aria-hidden="true"><i class="fa-solid fa-closed-captioning"></i></span>
             <h1 class="header-title">YouTube Subtitle Player</h1>
         </div>
-        <button class="pill-btn" id="guideBtn" onclick="openInfoModal()" aria-label="How to use" title="How to use">
-            <i class="fa-regular fa-circle-question"></i>
-            <span class="btn-label">How to use</span>
-        </button>
+        <div class="header-actions">
+            <button class="pill-btn video-toggle" id="videoToggle" onclick="toggleVideo()" aria-pressed="false"
+                aria-label="Hide video" title="Hide the video">
+                <i class="fa-solid fa-video" aria-hidden="true"></i>
+                <span class="btn-label">Video</span>
+            </button>
+            <button class="pill-btn" id="guideBtn" onclick="openInfoModal()" aria-label="How to use"
+                title="How to use">
+                <i class="fa-regular fa-circle-question"></i>
+                <span class="btn-label">How to use</span>
+            </button>
+        </div>
     </header>
 
     <main class="app" id="app">
@@ -1662,7 +1740,8 @@
                 <label class="switch" title="Keep the current line in view">
                     <span class="label-full">Auto-scroll</span>
                     <span class="label-short">Auto</span>
-                    <input type="checkbox" id="autoScrollToggle" checked onchange="toggleAutoScroll()">
+                    <input type="checkbox" id="autoScrollToggle" checked onchange="toggleAutoScroll()"
+                        aria-label="Auto-scroll">
                     <span class="switch-track" aria-hidden="true"></span>
                 </label>
 
@@ -1699,39 +1778,58 @@
                 </button>
             </div>
             <div class="modal-body">
-                <p>Follow any YouTube video line by line with two synced caption tracks. Handy for learning a
-                    language.</p>
+                <p>Follow any YouTube video line by line, with the original captions and a translation
+                    underneath.</p>
                 <ol class="steps">
                     <li>
                         <span class="step-num">1</span>
-                        <div><strong>Add a video.</strong> Paste a YouTube URL (or video ID) into <em>Source
-                                video</em>. It loads automatically. On a phone or tablet held upright, the
-                            <em>Source</em> button next to <em>A–B</em> shows or hides this panel.</div>
+                        <div><strong>Add a video.</strong> Paste a YouTube link (or video ID) under <em>Source
+                                video</em>. It loads by itself.</div>
                     </li>
                     <li>
                         <span class="step-num">2</span>
-                        <div><strong>Add captions.</strong> Download <code>.srt</code> files (e.g. from <a
-                                href="https://downsub.com/" target="_blank" rel="noopener">downsub.com</a>), then tap
-                            or drag them into <em>Primary</em> (original language) and <em>Secondary</em>
-                            (translation).</div>
+                        <div><strong>Add captions.</strong> Tap or drop <code>.srt</code> files onto
+                            <em>Primary</em> (original language) and <em>Secondary</em> (translation), e.g. from
+                            <a href="https://downsub.com/" target="_blank" rel="noopener">downsub.com</a>. Remove
+                            one with <em>×</em>, or both with <em>Remove all</em>.</div>
                     </li>
                     <li>
                         <span class="step-num">3</span>
-                        <div><strong>Follow along.</strong> The current line is highlighted and kept in view. Click
-                            or tap any line to jump to it.</div>
+                        <div><strong>Press play.</strong> The current line lights up and stays in view. Click or
+                            tap any line to jump to it. On a phone or tablet held upright, the source panel tucks
+                            itself away once playback starts; the <em>Source</em> button brings it back.</div>
                     </li>
                     <li>
                         <span class="step-num">4</span>
-                        <div><strong>Loop a segment.</strong> Press <em>Set</em> next to A and B while the video
-                            plays (or type the seconds), then turn the loop on. B must be later than A. On a small
-                            screen, the A and B fields open from the <em>A–B</em> button.</div>
+                        <div><strong>Loop a part.</strong> Press <em>Set</em> next to A and B while the video
+                            plays (or type the seconds), then turn <em>Loop</em> on. B must be later than A.</div>
                     </li>
                 </ol>
+
+                <h3 class="modal-subheading"><i class="fa-regular fa-hand-pointer" aria-hidden="true"></i>
+                    Buttons</h3>
+                <dl class="guide-list guide-buttons">
+                    <dt><span class="guide-chip"><i class="fa-solid fa-video" aria-hidden="true"></i></span></dt>
+                    <dd><strong>Video</strong> (top bar): hides the picture to give the transcript more room. The
+                        sound keeps playing.</dd>
+                    <dt><span class="guide-chip"><i class="fa-solid fa-sliders" aria-hidden="true"></i></span></dt>
+                    <dd><strong>Source</strong>: shows or hides the link and caption files. Only on phones and
+                        tablets held upright; on wider screens they are always shown.</dd>
+                    <dt><span class="guide-chip">A–B <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span>
+                    </dt>
+                    <dd>Opens the A and B fields when the screen is narrow.</dd>
+                    <dt><span class="guide-chip"><span class="guide-dot"></span> Loop</span></dt>
+                    <dd>Repeats A → B. Turns red (<em>Loop paused</em>) while B isn't later than A.</dd>
+                    <dt><span class="guide-chip"><i class="fa-solid fa-toggle-on" aria-hidden="true"></i></span></dt>
+                    <dd><strong>Auto-scroll</strong>: keeps the current line in view; switch it back on to jump
+                        to the current line. On narrow screens the label shortens to <em>Auto</em>, or just the
+                        switch.</dd>
+                </dl>
 
                 <div class="shortcuts-section">
                     <h3 class="modal-subheading"><i class="fa-regular fa-keyboard" aria-hidden="true"></i> Keyboard
                         shortcuts</h3>
-                    <dl class="shortcuts">
+                    <dl class="guide-list">
                         <dt><kbd>Space</kbd></dt>
                         <dd>Play / pause</dd>
                         <dt><kbd>←</kbd><kbd>→</kbd></dt>
@@ -1767,6 +1865,7 @@
         let activeLineIndex = -1;    // highlighted line, -1 while the video is between lines
         let pendingJump = null;      // line we just jumped to, held until the player catches up
         let setupAutoClose = true;   // hide the setup panel the first time the video plays with captions
+        let toolbarFitFrame = 0;     // pending fitAutoScrollLabel() call
 
         const CAPTION_IDS = {
             primary: { input: "primarySrtFile", zone: "primaryZone", info: "primaryFileInfo" },
@@ -1812,6 +1911,20 @@
             document.getElementById("setupToggle").setAttribute("aria-expanded", String(show));
             if (byUser) setupAutoClose = false;
             // The transcript area just changed size: keep the current line in view
+            requestAnimationFrame(() => {
+                if (autoScrollEnabled) scrollToActiveLine();
+            });
+        }
+
+        // ── Video on/off (header button) ──
+        // Hidden = moved off screen, so it keeps playing and the transcript keeps following
+        function toggleVideo() {
+            const hidden = document.getElementById("app").classList.toggle("video-hidden");
+            document.getElementById("videoContainer").inert = hidden; // out of the tab order while hidden
+            const button = document.getElementById("videoToggle");
+            button.setAttribute("aria-pressed", String(hidden));
+            button.title = hidden ? "Show the video" : "Hide the video";
+            button.querySelector("i").className = hidden ? "fa-solid fa-video-slash" : "fa-solid fa-video";
             requestAnimationFrame(() => {
                 if (autoScrollEnabled) scrollToActiveLine();
             });
@@ -2196,6 +2309,7 @@
             document.getElementById("repeatStatus").classList.toggle("active", repeatEnabled && valid);
             document.getElementById("repeatBtnText").textContent =
                 !repeatEnabled ? "Loop off" : valid ? "Looping" : "Loop paused";
+            fitAutoScrollLabel(); // the Loop button's width may have changed
         }
 
         // On narrow toolbars the A/B fields fold behind the A–B button
@@ -2308,9 +2422,37 @@
             document.documentElement.style.setProperty("--toolbar-h", document.getElementById("toolbar").offsetHeight + "px");
         }
 
-        if ("ResizeObserver" in window) {
-            new ResizeObserver(updateStickyOffsets).observe(document.getElementById("toolbar"));
+        // Auto-scroll label: "Auto-scroll" while it fits beside the loop controls, then "Auto",
+        // then just the switch. A label that doesn't fit pushes the switch onto a second row.
+        function fitAutoScrollLabel() {
+            const toolbar = document.getElementById("toolbar");
+            const loopButton = document.getElementById("repeatBtn");
+            const autoSwitch = toolbar.querySelector(".switch");
+            const middle = (el) => {
+                const r = el.getBoundingClientRect();
+                return r.top + r.height / 2;
+            };
+            for (const mode of ["full", "short", "none"]) {
+                toolbar.dataset.autoLabel = mode;
+                if (Math.abs(middle(autoSwitch) - middle(loopButton)) < 6) return;
+            }
         }
+
+        // Run once per frame at most, after layout has settled
+        function scheduleToolbarFit() {
+            cancelAnimationFrame(toolbarFitFrame);
+            toolbarFitFrame = requestAnimationFrame(fitAutoScrollLabel);
+        }
+
+        if ("ResizeObserver" in window) {
+            new ResizeObserver(() => {
+                updateStickyOffsets();
+                scheduleToolbarFit();
+            }).observe(document.getElementById("toolbar"));
+        }
+
+        // Label widths change once the Manrope font arrives
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitAutoScrollLabel());
 
         // Rotating switches between the one-column and two-pane layouts: bring the current line back
         window.matchMedia("(orientation: portrait)").addEventListener("change", () => {
