@@ -202,19 +202,7 @@
             text-overflow: ellipsis;
         }
 
-        .header-title span {
-            color: var(--text-3);
-            font-weight: 400;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-
-        /* Shows/hides the source link + captions; only needed in the portrait layout (see below) */
+        /* Toolbar button that shows/hides the source link + captions; only in the portrait layout (see below) */
         .setup-toggle {
             display: none;
         }
@@ -755,43 +743,10 @@
             background: var(--danger);
         }
 
-        .line-counter {
-            margin-left: auto;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            height: 32px;
-            padding: 0 12px;
-            border: 1px solid var(--border-1);
-            border-radius: 9999px;
-            background: transparent;
-            color: var(--text-3);
-            font-size: 12px;
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .line-counter i {
-            font-size: 11px;
-        }
-
-        .line-counter strong {
-            color: var(--text-1);
-            font-weight: 700;
-        }
-
-        @media (hover: hover) {
-            .line-counter:hover {
-                background: var(--bg-hover);
-                color: var(--text-1);
-            }
-        }
-
+        /* Auto-scroll sits at the right end of the toolbar */
         .switch {
             position: relative;
+            margin-left: auto;
             display: inline-flex;
             align-items: center;
             gap: 10px;
@@ -802,10 +757,6 @@
             cursor: pointer;
             user-select: none;
             transition: color 0.2s ease;
-        }
-
-        .line-counter[hidden]+.switch {
-            margin-left: auto;
         }
 
         @media (hover: hover) {
@@ -918,7 +869,8 @@
                 order: 11;
             }
 
-            .line-counter {
+            /* Source shows as [⚙ ▾], the same size as A–B */
+            .setup-toggle {
                 padding: 0 10px;
             }
 
@@ -926,8 +878,7 @@
                 gap: 8px;
             }
 
-            .line-counter i,
-            .counter-word,
+            .setup-toggle .btn-label,
             .label-full,
             #repeatBtnText {
                 display: none;
@@ -1494,20 +1445,14 @@
         /* ── Small phones ── */
         @media (max-width: 520px) {
 
-            .header-title span,
             .btn-label {
                 display: none;
             }
 
-            #guideBtn,
-            #setupToggle {
+            #guideBtn {
                 width: auto;
                 aspect-ratio: 1;
                 padding: 0;
-            }
-
-            .setup-toggle .setup-chevron {
-                display: none;
             }
 
             .dropzone {
@@ -1524,7 +1469,6 @@
         @media (pointer: coarse) {
 
             .pill-btn,
-            .line-counter,
             .switch {
                 height: 40px;
             }
@@ -1596,22 +1540,12 @@
     <header class="header">
         <div class="header-left">
             <span class="header-logo" aria-hidden="true"><i class="fa-solid fa-closed-captioning"></i></span>
-            <h1 class="header-title">YouTube Subtitle Player <span>/ Dual captions</span></h1>
+            <h1 class="header-title">YouTube Subtitle Player</h1>
         </div>
-        <div class="header-actions">
-            <button class="pill-btn setup-toggle" id="setupToggle" onclick="toggleSetupPanel()" aria-expanded="true"
-                aria-controls="setupPanel" aria-label="Source video and captions"
-                title="Show or hide the source video and captions">
-                <i class="fa-solid fa-sliders"></i>
-                <span class="btn-label">Source</span>
-                <i class="fa-solid fa-chevron-down setup-chevron" aria-hidden="true"></i>
-            </button>
-            <button class="pill-btn" id="guideBtn" onclick="openInfoModal()" aria-label="How to use"
-                title="How to use">
-                <i class="fa-regular fa-circle-question"></i>
-                <span class="btn-label">How to use</span>
-            </button>
-        </div>
+        <button class="pill-btn" id="guideBtn" onclick="openInfoModal()" aria-label="How to use" title="How to use">
+            <i class="fa-regular fa-circle-question"></i>
+            <span class="btn-label">How to use</span>
+        </button>
     </header>
 
     <main class="app" id="app">
@@ -1686,6 +1620,15 @@
         <!-- Right pane: loop controls + transcript -->
         <div class="pane pane-right">
             <div class="toolbar" id="toolbar">
+                <!-- Phones & tablets held upright: shows/hides the source link + captions panel -->
+                <button class="pill-btn setup-toggle" id="setupToggle" onclick="toggleSetupPanel()" aria-expanded="true"
+                    aria-controls="setupPanel" aria-label="Source video and captions"
+                    title="Show or hide the source video and captions">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="btn-label">Source</span>
+                    <i class="fa-solid fa-chevron-down setup-chevron" aria-hidden="true"></i>
+                </button>
+
                 <button class="pill-btn ab-toggle" id="abToggle" onclick="toggleLoopEditor()" aria-expanded="false"
                     aria-controls="loopGroup" title="Edit the loop points">
                     A–B <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
@@ -1714,12 +1657,6 @@
                     <span class="status-dot" id="repeatStatus"></span>
                     <span id="repeatBtnText">Loop off</span>
                     <span class="loop-short">Loop</span>
-                </button>
-
-                <button class="line-counter" id="lineCounter" onclick="scrollToActiveLine()"
-                    title="Scroll to the current line" hidden>
-                    <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
-                    <span id="lineCounterText"></span>
                 </button>
 
                 <label class="switch" title="Keep the current line in view">
@@ -1768,7 +1705,8 @@
                     <li>
                         <span class="step-num">1</span>
                         <div><strong>Add a video.</strong> Paste a YouTube URL (or video ID) into <em>Source
-                                video</em>. It loads automatically.</div>
+                                video</em>. It loads automatically. On a phone or tablet held upright, the
+                            <em>Source</em> button next to <em>A–B</em> shows or hides this panel.</div>
                     </li>
                     <li>
                         <span class="step-num">2</span>
@@ -1827,7 +1765,6 @@
         let autoScrollEnabled = true;
         let isYTReady = false;
         let activeLineIndex = -1;    // highlighted line, -1 while the video is between lines
-        let lastCounterIndex = null; // line number the counter shows (null = needs a refresh)
         let pendingJump = null;      // line we just jumped to, held until the player catches up
         let setupAutoClose = true;   // hide the setup panel the first time the video plays with captions
 
@@ -2000,7 +1937,6 @@
             pendingJump = null;
             document.getElementById("subtitleList").innerHTML = "";
             document.getElementById("emptyState").hidden = false;
-            updateLineCounter(-1);
             // Empty again: show the setup so new captions can be added, and close it on the next play
             setupAutoClose = true;
             toggleSetupPanel(true, false);
@@ -2083,10 +2019,6 @@
                 fragment.appendChild(subDiv);
             });
             container.appendChild(fragment);
-
-            lastCounterIndex = null;
-            const time = player && typeof player.getCurrentTime === "function" ? player.getCurrentTime() : -1;
-            updateLineCounter(currentLineIndex(time));
         }
 
         // Line playing at `time`. Ranges are half-open, so a line that starts exactly where the
@@ -2128,26 +2060,14 @@
             el.scrollIntoView({ behavior: reduceMotion || far ? "auto" : "smooth", block });
         }
 
+        // Between lines nothing is highlighted: fall back to the line that just ended
         function scrollToActiveLine() {
-            const index = activeLineIndex !== -1 ? activeLineIndex : lastCounterIndex;
+            let index = activeLineIndex;
+            if (index === -1 && player && typeof player.getCurrentTime === "function") {
+                index = currentLineIndex(player.getCurrentTime());
+            }
             const box = document.getElementById("subtitleList").children[index];
             if (box) scrollLineIntoView(box, "center");
-        }
-
-        function updateLineCounter(index) {
-            const counter = document.getElementById("lineCounter");
-            if (subtitles.length === 0) {
-                counter.hidden = true;
-                lastCounterIndex = null;
-                return;
-            }
-            if (index === lastCounterIndex) return;
-            lastCounterIndex = index;
-            counter.hidden = false;
-            // "Line" is hidden on narrow toolbars, leaving "12 / 451"
-            document.getElementById("lineCounterText").innerHTML = index >= 0
-                ? `<span class="counter-word">Line </span><strong>${index + 1}</strong> / ${subtitles.length}`
-                : `${subtitles.length} lines`;
         }
 
         function jumpToSubtitle(index) {
@@ -2155,7 +2075,6 @@
             if (!sub || !player || typeof player.seekTo !== "function") return;
             pendingJump = { index, start: sub.start, end: sub.end, at: performance.now() };
             setActiveLine(index, autoScrollEnabled);
-            updateLineCounter(index);
             player.seekTo(sub.start, true);
         }
 
@@ -2234,13 +2153,11 @@
                 const recent = performance.now() - at < 1000;
                 if (!reached && (settling || recent)) {
                     setActiveLine(index, false);
-                    updateLineCounter(index);
                     return;
                 }
                 pendingJump = null;
             }
             setActiveLine(findActiveIndex(currentTime), autoScrollEnabled);
-            updateLineCounter(currentLineIndex(currentTime));
         }
 
         function formatTime(seconds) {
